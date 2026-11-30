@@ -3,7 +3,7 @@
 **Watching Grokking Happen on Modular Arithmetic**
 Yusuf Badar and Prattay Dey. 5 minutes total: 3 minutes of slides, then a 2 minute live demo.
 
-The split below is a suggestion. Swap it however you like.
+**Yusuf:** slides 1 to 4 and the live demo. **Prattay:** slides 5 to 8, then slides 9 and 10 after the demo.
 
 ## Before you start
 
@@ -22,13 +22,13 @@ The split below is a suggestion. Swap it however you like.
 | 5 | Less data, longer wait | Prattay | 0:20 | Near 25 to 30% of the data, removing 1% made the time to generalize 40 to 50% longer. That compounds: five points less is about six times longer. |
 | 6 | What makes it grok sooner | Prattay | 0:25 | Weight decay was the clear winner and more than halved the data needed. Decay toward the starting weights worked less well. Noise helped, likely by finding flatter minima. With no tricks it still generalized, but only with lots of data. The learning rate had to sit in a narrow window. |
 | 7 | It builds a clock | Prattay | 0:20 | For addition mod 97, the output weights put the numbers on a circle, and each step around adds 8. The network rebuilt a clock on its own. On permutations, grokked networks sat in flatter parts of the loss landscape. |
-| 8 | Now watch it happen | Prattay | 0:05 | Switch to the demo tab. |
-| 9 | Four things to remember | Yusuf | 0:10 | Use after the demo. Memorizing is not the end. Less data needs more patience. Weight decay matters most. Real structure shows up inside. |
-| 10 | References | Yusuf | 0:05 | Our only reference is the paper. Thank you, questions? |
+| 8 | Now watch it happen | Prattay | 0:05 | Now Yusuf will show it happening live. Hand over to Yusuf, who switches to the demo tab. |
+| 9 | Four things to remember | Prattay | 0:10 | After the demo, Yusuf switches back to the slides. Memorizing is not the end. Less data needs more patience. Weight decay matters most. Real structure shows up inside. |
+| 10 | References | Prattay | 0:05 | Our only reference is the paper. Thank you, questions? |
 
 Slides 1 to 8 are about 2:25. Slides 9 and 10 close out after the demo, so the slide time stays near 3:00.
 
-## Live demo (2:00)
+## Live demo (Yusuf, 2:00)
 
 | Time | Do | Say |
 |---|---|---|
@@ -39,7 +39,7 @@ Slides 1 to 8 are about 2:25. Slides 9 and 10 close out after the demo, so the s
 | 1:00 | Press **R**, then **D** (decay off), click **Fast**, press **Space** | Now the same run with weight decay off. |
 | 1:15 | Wait for the "Stuck" headline | It memorized and it is stuck. |
 | 1:25 | Press **D** (decay back on) | Weight decay on... and it groks within seconds. |
-| 1:45 | Back to slides, slide 9 | Same story as the paper: memorize, plateau, grok, and weight decay is the lever. |
+| 1:45 | Back to the slides on slide 9, hand over to Prattay | Same story as the paper: memorize, plateau, grok, and weight decay is the lever. Prattay, take us home. |
 
 If anything goes wrong in the demo, press **R** and **Space** and narrate the default run. It groks in about 25 seconds at Normal speed and 15 at Fast.
 
