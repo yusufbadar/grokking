@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watching Grokking Happen</title>
+<meta name="description" content="Watching grokking happen on modular arithmetic. Yusuf Badar and Prattay Dey. Based on Power et al. (2022).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Hanken+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   THEME TOKENS (Cobalt Grid)
+   Two colours only: cream paper and cobalt ink.
+   Change --ink and --paper to recolour the whole deck.
+   =========================================== */
+:root {
+    --paper: #F0EBDE;
+    --paper-2: #E6E0CE;
+    --ink: #1F2BE0;
+    --ink-soft: #5560E5;
+    --grid: rgba(31, 43, 224, 0.10);
+    --ink-faint: rgba(31, 43, 224, 0.18);
+
+    --font-display: 'Newsreader', Georgia, serif;
+    --font-body: 'Hanken Grotesk', 'Helvetica Neue', sans-serif;
+    --font-mono: 'DM Mono', ui-monospace, monospace;
+
+    /* measurements at the 1920 x 1080 design size */
+    --edge: 69px;
+    --pad-top: 100px;
+    --pad-bottom: 128px;
+
+    --stage-bg: #0d0f2e;
+    --slide-bg: var(--paper);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   (viewport-base.css from frontend-slides, included in full)
+   =========================================== */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+    .deck-controls {
+        display: none !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   BASE TYPE
+   No italics anywhere: emphasis is bold.
+   =========================================== */
+body { font-family: var(--font-body); color: var(--ink); }
+em, i, cite { font-style: normal; font-weight: 700; }
+b, strong { font-weight: 700; }
+
+/* ===========================================
+   SLIDE CHROME
+   Graph paper, hairlines, page number on every slide.
+   =========================================== */
+.slide {
+    color: var(--ink);
+    transition: opacity 280ms ease, visibility 280ms ease;
+}
+.slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 42px 42px;
+    pointer-events: none;
+    z-index: 0;
+}
+.slide::after {
+    /* top and bottom hairlines */
+    content: '';
+    position: absolute;
+    left: var(--edge);
+    right: var(--edge);
+    top: 28px;
+    bottom: 22px;
+    border-top: 1.5px solid var(--ink);
+    border-bottom: 1.5px solid var(--ink);
+    pointer-events: none;
+    z-index: 4;
+}
+.pagenum {
+    position: absolute;
+    right: var(--edge);
+    bottom: 48px;
+    font-family: var(--font-mono);
+    font-size: 17px;
+    letter-spacing: 0.06em;
+    z-index: 9;
+}
+.runner {
+    position: absolute;
+    left: var(--edge);
+    bottom: 48px;
+    font-family: var(--font-mono);
+    font-size: 17px;
+    letter-spacing: 0.06em;
+    opacity: 0.55;
+    z-index: 9;
+}
+.layer { position: absolute; z-index: 5; }
+
+/* ===========================================
+   TYPE ROLES
+   =========================================== */
+.micro {
+    font-family: var(--font-body);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-size: 20px;
+    line-height: 1.25;
+}
+.mono { font-family: var(--font-mono); letter-spacing: 0.05em; }
+.serif { font-family: var(--font-display); font-weight: 400; }
+.lede { font-size: 28px; line-height: 1.45; max-width: 30ch; }
+.body { font-size: 24px; line-height: 1.45; }
+
+/* ===========================================
+   DECORATION: pixel-glitch stair (inline SVG)
+   =========================================== */
+.pixel-glitch { position: absolute; pointer-events: none; z-index: 3; }
+.pixel-glitch svg { display: block; width: 100%; height: 100%; }
+
+/* ===========================================
+   REVEAL ANIMATION (staggered, editorial)
+   =========================================== */
+.reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s var(--ease-out-expo), transform 0.7s var(--ease-out-expo);
+}
+.slide.visible .reveal { opacity: 1; transform: none; }
+.slide.visible .d1 { transition-delay: 0.08s; }
+.slide.visible .d2 { transition-delay: 0.18s; }
+.slide.visible .d3 { transition-delay: 0.28s; }
+.slide.visible .d4 { transition-delay: 0.38s; }
+.slide.visible .d5 { transition-delay: 0.48s; }
+
+/* ===========================================
+   TOPBAR (section header with cobalt rule)
+   =========================================== */
+.frame {
+    position: absolute;
+    left: var(--edge);
+    right: var(--edge);
+    top: var(--pad-top);
+    bottom: var(--pad-bottom);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+}
+.topbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 20px;
+}
+.topbar .h {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 82px;
+    line-height: 0.98;
+    letter-spacing: -0.005em;
+}
+.topbar .lab-tag { text-align: right; max-width: 520px; }
+
+/* ===========================================
+   SLIDE 1: COVER
+   =========================================== */
+.s-cover .titlewrap { left: var(--edge); top: 104px; width: 1180px; }
+.s-cover .kick { margin-bottom: 28px; }
+.s-cover .title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 176px;
+    line-height: 0.92;
+    letter-spacing: -0.012em;
+}
+.s-cover .ed {
+    margin-top: 34px;
+    font-family: var(--font-display);
+    font-size: 48px;
+    line-height: 1.12;
+    max-width: 27ch;
+}
+.s-cover .pixel-glitch { top: 70px; right: 150px; width: 520px; bottom: 120px; }
+.s-cover .vstack {
+    position: absolute;
+    right: var(--edge);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    align-items: flex-end;
+}
+.s-cover .vstack .v-row {
+    font-family: var(--font-mono);
+    font-size: 17px;
+    letter-spacing: 0.05em;
+    writing-mode: vertical-rl;
+}
+.s-cover .cfooter {
+    left: var(--edge);
+    bottom: 104px;
+    display: flex;
+    gap: 64px;
+    width: 1120px;
+}
+.s-cover .cfooter .ftag { margin-bottom: 8px; font-size: 18px; }
+.s-cover .cfooter .ftxt { font-size: 26px; line-height: 1.35; }
+
+/* ===========================================
+   SLIDE 2: MANIFESTO (the hook)
+   =========================================== */
+.s-manifesto .stmt-wrap { left: 154px; right: 154px; top: 50%; transform: translateY(-50%); }
+.s-manifesto .stmt {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 104px;
+    line-height: 1.05;
+    letter-spacing: -0.005em;
+}
+.s-manifesto .stmt b { font-weight: 500; }
+.s-manifesto .attr {
+    margin-top: 44px;
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    border-top: 1px solid var(--ink);
+    padding-top: 18px;
+}
+.s-manifesto .attr .meta-tag { font-size: 21px; opacity: 0.85; }
+
+/* ===========================================
+   SLIDE 3: THE TASK (chapter + puzzle table)
+   =========================================== */
+.s-task .left { left: var(--edge); top: 112px; width: 900px; bottom: 140px; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+.s-task .nm-tag { font-size: 19px; }
+.s-task .ttl {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 100px;
+    line-height: 1.0;
+    letter-spacing: -0.005em;
+}
+.s-task .specs { display: grid; grid-template-columns: auto 1fr; gap: 10px 28px; border-top: 1.5px solid var(--ink); padding-top: 22px; margin-top: 8px; }
+.s-task .specs .k { font-size: 18px; padding-top: 6px; }
+.s-task .specs .v { font-size: 24px; line-height: 1.35; }
+.s-task .right { right: var(--edge); top: 150px; width: 700px; display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+.puzzle { display: grid; grid-template-columns: repeat(6, 104px); grid-template-rows: repeat(6, 104px); gap: 6px; }
+.puzzle .c {
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 56px;
+    line-height: 1;
+    background: var(--paper);
+    border: 1px solid var(--ink-faint);
+}
+.puzzle .h { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.puzzle .op { background: var(--ink); color: var(--paper); font-family: var(--font-body); font-weight: 700; font-size: 46px; }
+.puzzle .q { border: 2px dashed var(--ink); font-family: var(--font-body); font-weight: 700; font-size: 50px; }
+.s-task .right .cap { font-size: 22px; line-height: 1.4; max-width: 640px; }
+
+/* ===========================================
+   SLIDES 4 and 5: DATA (stat column + chart)
+   =========================================== */
+.s-data .body-grid { flex: 1; display: grid; grid-template-columns: 520px 1fr; gap: 64px; min-height: 0; }
+.s-data .col-a { display: flex; flex-direction: column; justify-content: center; gap: 40px; }
+.s-data .vbig {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 176px;
+    line-height: 0.9;
+    letter-spacing: -0.015em;
+}
+.s-data .vbig.sm { font-size: 150px; line-height: 0.95; margin-top: 22px; }
+.s-data .vbig sup { font-size: 0.5em; vertical-align: 0.8em; letter-spacing: 0; }
+.s-data .lab2 { margin-top: 12px; }
+.s-data .desc { margin-top: 10px; font-size: 24px; line-height: 1.42; max-width: 24ch; }
+.s-data .chart { display: flex; align-items: center; justify-content: center; min-height: 0; }
+.s-data .chart svg { width: 100%; height: auto; }
+
+/* pixel-stack bars (slide 5) */
+.pstack { display: flex; flex-direction: column; gap: 14px; width: 100%; height: 100%; }
+.pstack .cap { font-size: 22px; line-height: 1.4; }
+.pstack .bars { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px; align-items: end; min-height: 0; }
+.pstack .stack { display: flex; flex-direction: column-reverse; gap: 4px; height: 100%; position: relative; }
+.pstack .cell { flex: 1 1 0; min-height: 6px; background: var(--grid); }
+.pstack .cell.on { background: var(--ink); }
+.pstack .val { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--font-mono); font-size: 22px; }
+.pstack .ticks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px; border-top: 1.5px solid var(--ink); padding-top: 12px; }
+.pstack .ticks div { text-align: center; font-family: var(--font-mono); font-size: 20px; }
+.pstack .axis { text-align: right; font-size: 18px; }
+
+/* ===========================================
+   SLIDE 6: LEDGER (what helps)
+   =========================================== */
+.ledger { flex: 1; display: flex; flex-direction: column; }
+.ledger .row {
+    display: grid;
+    grid-template-columns: 90px 470px 1fr 430px;
+    gap: 32px;
+    align-items: center;
+    flex: 1 1 0;
+    border-bottom: 1px solid var(--ink-faint);
+}
+.ledger .row.headrow { flex: 0 0 auto; border-bottom: 1.5px solid var(--ink); padding: 10px 0; }
+.ledger .row.headrow div { font-size: 18px; }
+.ledger .num-tag { font-family: var(--font-mono); font-size: 22px; }
+.ledger .nm { font-family: var(--font-display); font-size: 40px; line-height: 1.08; }
+.ledger .desc { font-size: 23px; line-height: 1.35; }
+.ledger .eff { font-size: 23px; line-height: 1.3; font-weight: 600; }
+.ledger .row.top .nm { font-weight: 500; }
+.ledger .row.top { background: rgba(31, 43, 224, 0.06); }
+.ledger .row.top .num-tag { padding-left: 14px; }
+
+/* ===========================================
+   SLIDE 7: INSIDE (chapter + ring)
+   =========================================== */
+.s-inside .left { left: var(--edge); top: 112px; width: 860px; bottom: 140px; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+.s-inside .ttl { font-family: var(--font-display); font-weight: 400; font-size: 112px; line-height: 1.0; letter-spacing: -0.005em; }
+.s-inside .ring { right: 150px; top: 120px; width: 780px; height: 780px; }
+.s-inside .ring svg { width: 100%; height: 100%; }
+.s-inside .ringcap { right: var(--edge); bottom: 120px; width: 780px; text-align: right; font-size: 18px; }
+.s-inside .note { border-top: 1.5px solid var(--ink); padding-top: 18px; display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: baseline; }
+.s-inside .note .body { font-size: 23px; }
+
+/* ===========================================
+   SLIDE 8: DEMO (quote layout)
+   =========================================== */
+.s-demo .pixel-glitch { top: 60px; right: var(--edge); width: 300px; bottom: 100px; opacity: 0.6; }
+.s-demo .qframe { left: var(--edge); right: 440px; top: 50%; transform: translateY(-50%); }
+.s-demo .qkicker { margin-bottom: 30px; }
+.s-demo .qbody { font-family: var(--font-display); font-weight: 400; font-size: 104px; line-height: 1.04; letter-spacing: -0.005em; }
+.s-demo .steps { margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+.s-demo .steps > div { border-top: 1.5px solid var(--ink); padding-top: 16px; }
+.s-demo .steps .n { font-family: var(--font-mono); font-size: 20px; margin-bottom: 10px; }
+.s-demo .steps .t { font-size: 25px; line-height: 1.35; }
+.s-demo .url { margin-top: 44px; display: flex; gap: 28px; align-items: baseline; border-top: 1px solid var(--ink); padding-top: 16px; }
+.s-demo .url .mono { font-size: 26px; }
+
+/* ===========================================
+   SLIDE 9: INDEX (takeaways)
+   =========================================== */
+.index-list { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 32px 64px; }
+.index-list .row { display: grid; grid-template-columns: 72px 1fr; gap: 22px; border-bottom: 1px solid var(--ink-faint); padding-bottom: 22px; align-content: start; }
+.index-list .num-tag { font-family: var(--font-mono); font-size: 24px; padding-top: 16px; }
+.index-list h3 { font-family: var(--font-display); font-weight: 400; font-size: 60px; line-height: 1.04; margin-bottom: 18px; }
+.index-list p { font-size: 29px; line-height: 1.42; max-width: 34ch; }
+
+/* ===========================================
+   SLIDE 10: REFERENCES (colophon)
+   =========================================== */
+.s-refs .pixel-glitch { top: 100px; left: var(--edge); width: 420px; bottom: 300px; opacity: 0.75; }
+.s-refs .titlewrap { right: var(--edge); top: 200px; width: 1100px; text-align: right; }
+.s-refs .ktag { margin-bottom: 24px; }
+.s-refs .ttl { font-family: var(--font-display); font-weight: 400; font-size: 150px; line-height: 0.95; letter-spacing: -0.005em; }
+.s-refs .ref { left: var(--edge); right: var(--edge); bottom: 116px; border-top: 1.5px solid var(--ink); padding-top: 22px; display: grid; grid-template-columns: 220px 1fr; gap: 40px; align-items: baseline; }
+.s-refs .ref .cite { font-size: 30px; line-height: 1.4; }
+.s-refs .ref .cite .mono { font-size: 24px; }
+
+/* ===========================================
+   PRESENTER UI (outside the slide design)
+   =========================================== */
+.progress {
+    position: fixed; left: 0; bottom: 0; height: 3px; z-index: 1001;
+    background: var(--ink); transition: width 280ms ease;
+}
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle {
+    position: fixed; top: 16px; left: 16px; z-index: 10001;
+    font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.06em;
+    background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink);
+    padding: 8px 12px; cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-toggle.active { background: var(--ink); color: var(--paper); }
+body.editing [data-t] { outline: 1px dashed rgba(31, 43, 224, 0.5); outline-offset: 4px; }
+</style>
+</head>
+<body>
+
+<!-- Reusable pixel-glitch stair. Decorative only. -->
+<template id="glitch">
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <pattern id="vs" width="2.4" height="100" patternUnits="userSpaceOnUse">
+        <line x1="0.5" y1="0" x2="0.5" y2="100" stroke="#1F2BE0" stroke-width="1.0" />
+      </pattern>
+    </defs>
+    <rect x="36" y="0"  width="38" height="14" fill="url(#vs)"/>
+    <rect x="22" y="14" width="50" height="12" fill="url(#vs)"/>
+    <rect x="34" y="26" width="46" height="11" fill="url(#vs)"/>
+    <rect x="16" y="37" width="60" height="13" fill="url(#vs)"/>
+    <rect x="28" y="50" width="48" height="11" fill="url(#vs)"/>
+    <rect x="18" y="61" width="62" height="14" fill="url(#vs)"/>
+    <rect x="34" y="75" width="44" height="12" fill="url(#vs)"/>
+    <rect x="22" y="87" width="50" height="13" fill="url(#vs)"/>
+  </svg>
+</template>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+  <!-- =====================================================
+       SLIDE 1: COVER
+       NOTES: Hi, we are Yusuf and Prattay. Our paper is "Grokking" from OpenAI. It is about a strange moment in training: a network that has only memorized its data suddenly starts to understand it. We will show it on clock arithmetic, then you will watch it happen live.
+       ===================================================== -->
+  <section class="slide s-cover active" data-notes="Hi, we are Yusuf and Prattay. Our paper is Grokking, from OpenAI. It is about a strange moment in training: a network that has only memorized its data suddenly starts to understand it. We will show it on clock arithmetic, and then you will watch it happen live.">
+    <div class="layer titlewrap">
+      <div class="micro kick reveal d1" data-t>Paper presentation · Modular arithmetic</div>
+      <h1 class="title reveal d2" data-t>Watching<br>grokking happen</h1>
+      <p class="ed reveal d3" data-t>How a network memorizes first and understands much later.</p>
+    </div>
+    <div class="pixel-glitch" data-glitch></div>
+    <div class="vstack">
+      <div class="v-row" data-t>arXiv 2201.02177</div>
+      <div class="v-row" data-t>OpenAI &amp; Google · 2022</div>
+      <div class="v-row" data-t>mod 97</div>
+    </div>
+    <div class="layer cfooter reveal d4">
+      <div>
+        <div class="micro ftag" data-t>Presented by</div>
+        <div class="ftxt" data-t>Yusuf Badar &amp; Prattay Dey</div>
+      </div>
+      <div>
+        <div class="micro ftag" data-t>Paper</div>
+        <div class="ftxt" data-t>Power, Burda, Edwards, Babuschkin &amp; Misra</div>
+      </div>
+    </div>
+    <div class="pagenum" data-t>01 / 10</div>
+  </section>
+
+  <!-- =====================================================
+       SLIDE 2: THE HOOK
+       ===================================================== -->
+  <section class="slide s-manifesto" data-notes="Normally, when a model is perfect on its training data but fails on new data, we call that overfitting and we stop. The authors did something unusual. They just kept training, for a thousand times longer. And then the model suddenly generalized. They called this grokking.">
+    <div class="layer stmt-wrap">
+      <p class="stmt reveal d1" data-t>When a model memorizes its data and fails the test, we stop training. <b>This paper kept going.</b></p>
+      <div class="attr reveal d3">
+        <div class="micro" data-t>The question</div>
+        <div class="mono meta-tag" data-t>What happens after overfitting?</div>
+      </div>
+    </div>
+    <div class="pagenum" data-t>02 / 10</div>
+  </section>
+
+  <!-- =====================================================
+       SLIDE 3: THE TASK
+       ===================================================== -->
+  <section class="slide s-task" data-notes="The data is a math table. Every equation is a, an operation, b, equals c, and every number is just a symbol with no meaning. The network trains on part of the table and has to fill in the blanks, like Sudoku. Try this small one: it is addition mod 5 with letters swapped in. b acts like zero. The real tables use mod 97, so 9,409 equations, and a small 2 layer transformer.">
+    <div class="layer left">
+      <div class="mono nm-tag reveal d1" data-t>01 · The task</div>
+      <h2 class="ttl reveal d2" data-t>Fill in the blanks of a math table.</h2>
+      <p class="lede reveal d3" data-t>Each number is just a symbol. The network trains on part of the table and must fill in the rest, like Sudoku.</p>
+      <div class="specs reveal d4">
+        <div class="micro k" data-t>Table</div><div class="v" data-t>a ∘ b = c, mod 97: <b>9,409 equations</b></div>
+        <div class="micro k" data-t>Model</div><div class="v" data-t>2 layer transformer, width 128, about 400k parameters</div>
+        <div class="micro k" data-t>Training</div><div class="v" data-t>AdamW, 10<sup>5</sup> steps (10<sup>6</sup> for Figure 1)</div>
+      </div>
+    </div>
+    <div class="layer right reveal d3">
+      <div class="micro" data-t>Try it: what goes in each blank?</div>
+      <div class="puzzle" aria-label="A five by five table of symbols with five blanks">
+        <div class="c op">∘</div><div class="c h">a</div><div class="c h">b</div><div class="c h">c</div><div class="c h">d</div><div class="c h">e</div>
+        <div class="c h">a</div><div class="c">c</div><div class="c">a</div><div class="c">d</div><div class="c q">?</div><div class="c">b</div>
+        <div class="c h">b</div><div class="c">a</div><div class="c">b</div><div class="c">c</div><div class="c">d</div><div class="c">e</div>
+        <div class="c h">c</div><div class="c q">?</div><div class="c">c</div><div class="c q">?</div><div class="c">b</div><div class="c">a</div>
+        <div class="c h">d</div><div class="c">e</div><div class="c q">?</div><div class="c">b</div><div class="c">a</div><div class="c">c</div>
+        <div class="c h">e</div><div class="c">b</div><div class="c">e</div><div class="c">a</div><div class="c">c</div><div class="c q">?</div>
+      </div>
+      <p class="cap" data-t>Same idea as the paper's Figure 1 (right), at a size you can solve in your head.</p>
+    </div>
+    <div class="pagenum" data-t>03 / 10</div>
+  </section>
+
+  <!-- =====================================================
+       SLIDE 4: THE HEADLINE RESULT
+       ===================================================== -->
+  <section class="slide s-data" data-notes="Here is the main result, redrawn from Figure 1. Division mod 97, trained on half the table. The dashed line is training accuracy. It hits 100 percent before a thousand steps. The solid line is accuracy on equations it never saw. It sits near zero until about a hundred thousand steps, then climbs to nearly 100 percent by a million. That is about a thousand times more training after it had already memorized everything. And this run used plain Adam with no weight decay. Hold that thought.">
+    <div class="frame">
+      <div class="topbar reveal d1">
+        <div class="h" data-t>It memorized fast. It understood 1000× later.</div>
+        <div class="micro lab-tag" data-t>Figure 1, left · a ÷ b mod 97 · 50% of data</div>
+      </div>
+      <div class="body-grid">
+        <div class="col-a">
+          <div class="reveal d2">
+            <div class="vbig" data-t>10<sup>3</sup></div>
+            <div class="micro lab2" data-t>Training data: near 100% within this many steps</div>
+          </div>
+          <div class="reveal d3">
+            <div class="vbig" data-t>10<sup>6</sup></div>
+            <div class="micro lab2" data-t>Unseen data: near 100% only at this many steps</div>
+            <p class="desc" data-t>Almost no sign of generalization until 10<sup>5</sup> steps.</p>
+          </div>
+        </div>
+        <div class="chart reveal d3">{{FIG1}}</div>
+      </div>
+    </div>
+    <div class="pagenum" data-t>04 / 10</div>
+  </section>
+
+  <!-- =====================================================
+       SLIDE 5: LESS DATA, LONGER WAIT
+       ===================================================== -->
+  <section class="slide s-data s-wait" data-notes="The amount of data matters a lot. Near 25 to 30 percent of the table, removing just 1 percent of the data made the median time to generalize 40 to 50 percent longer. That compounds fast. At 45 percent per point, five points less data means about six times more training. Training accuracy still reaches 99 percent within a few thousand steps either way.">
+    <div class="frame">
+      <div class="topbar reveal d1">
+        <div class="h" data-t>Less data, much longer wait.</div>
+        <div class="micro lab-tag" data-t>Figure 1, center · product in S<sub>5</sub></div>
+      </div>
+      <div class="body-grid">
+        <div class="col-a">
+          <div class="reveal d2">
+            <div class="micro" data-t>Remove 1% of the training data</div>
+            <div class="vbig sm" data-t>40 to<br>50%</div>
+            <div class="micro lab2" data-t>more steps until it generalizes</div>
+            <p class="desc" data-t>Measured near 25 to 30% of the data. Training accuracy still reaches 99% within 10<sup>3</sup> to 10<sup>4</sup> steps.</p>
+          </div>
+        </div>
+        <div class="chart reveal d3">
+          <div class="pstack">
+            <p class="cap" data-t>What +45% per point adds up to, relative to 30% of the data</p>
+            <div class="bars">{{BARS}}</div>
+            <div class="ticks">{{TICKS}}</div>
+            <div class="micro axis" data-t>Share of the table used for training</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pagenum" data-t>05 / 10</div>
+  </section>
+
+  <!-- =====================================================
+       SLIDE 6: WHAT HELPS
+       ===================================================== -->
+  <section class="slide s-ledger" data-notes="So what makes grokking happen sooner? The authors tried many tricks. Weight decay was the clear winner. It more than halved the data needed compared to most other interventions. Decaying toward the starting weights also worked, but less well. Noise helped too, from minibatches or added Gaussian noise, which fits the idea that noise finds flatter minima. With no tricks at all it still generalized, but only with a lot of data. And the learning rate had to sit in a narrow window.">
+    <div class="frame">
+      <div class="topbar reveal d1">
+        <div class="h" data-t>What makes it grok sooner?</div>
+        <div class="micro lab-tag" data-t>Section 3.3 · Figure 2, left</div>
+      </div>
+      <div class="ledger reveal d2">
+        <div class="row headrow">
+          <div class="micro" data-t>No.</div>
+          <div class="micro" data-t>Trick</div>
+          <div class="micro" data-t>What it does</div>
+          <div class="micro" data-t>Effect</div>
+        </div>
+        <div class="row top">
+          <div class="num-tag" data-t>01</div>
+          <div class="nm" data-t>Weight decay</div>
+          <div class="desc" data-t>Pulls every weight a little toward zero each step</div>
+          <div class="eff" data-t>Strongest: more than halves the data needed</div>
+        </div>
+        <div class="row">
+          <div class="num-tag" data-t>02</div>
+          <div class="nm" data-t>Decay toward the start</div>
+          <div class="desc" data-t>Pulls weights back toward their initial values</div>
+          <div class="eff" data-t>Works, but less than decay toward zero</div>
+        </div>
+        <div class="row">
+          <div class="num-tag" data-t>03</div>
+          <div class="nm" data-t>Noise</div>
+          <div class="desc" data-t>Minibatches, or Gaussian noise on weights or gradients</div>
+          <div class="eff" data-t>Helps, likely by finding flatter minima</div>
+        </div>
+        <div class="row">
+          <div class="num-tag" data-t>04</div>
+          <div class="nm" data-t>No tricks at all</div>
+          <div class="desc" data-t>Full batch, no decay, no noise</div>
+          <div class="eff" data-t>Still generalizes, but only with lots of data</div>
+        </div>
+        <div class="row">
+          <div class="num-tag" data-t>05</div>
+          <div class="nm" data-t>Learning rate</div>
+          <div class="desc" data-t>How big each update step is</div>
+          <div class="eff" data-t>Must sit in a narrow window, within 10×</div>
+        </div>
+      </div>
+    </div>
+    <div class="pagenum" data-t>06 / 10</div>
+  </section>
+
+  <!-- =====================================================
+       SLIDE 7: INSIDE THE NETWORK
+       ===================================================== -->
+  <section class="slide s-inside" data-notes="What did it actually learn? For modular addition, the authors looked at the output weights for each number. They form a circle. Walking around the circle adds 8 each step, so the network has rebuilt the face of a clock on its own. In a related test on permutations, networks only grokked in flatter parts of the loss landscape, with a rank correlation of minus 0.8 between sharpness and accuracy.">
+    <div class="layer left">
+      <div class="mono reveal d1" style="font-size:19px" data-t>02 · Inside the network</div>
+      <h2 class="ttl reveal d2" data-t>It builds a clock.</h2>
+      <p class="lede reveal d3" data-t>For a + b mod 97, the output weights place the 97 numbers on a circle. Each step around the circle adds 8.</p>
+      <div class="note reveal d4">
+        <div class="micro" data-t>Also</div>
+        <p class="body" data-t>On S<sub>5</sub>, networks only grokked in <b>flatter</b> regions of the loss landscape. Sharpness vs. accuracy: rank correlation <b>−0.80</b>.</p>
+      </div>
+    </div>
+    <div class="layer ring reveal d3">{{RING}}</div>
+    <div class="layer micro ringcap" data-t>Idealized redraw of Figure 3, right</div>
+    <div class="pagenum" data-t>07 / 10</div>
+  </section>
+
+  <!-- =====================================================
+       SLIDE 8: LIVE DEMO
+       ===================================================== -->
+  <section class="slide s-demo" data-notes="Now let us watch it happen. We built a tiny version that trains live in the browser. Three things to watch: the curves, the table filling in, and the neurons turning into waves. Switch to the demo tab now.">
+    <div class="pixel-glitch" data-glitch></div>
+    <div class="layer qframe">
+      <div class="micro qkicker reveal d1" data-t>Live demo · 2 minutes</div>
+      <p class="qbody reveal d2" data-t>Now watch it happen in your browser.</p>
+      <div class="steps reveal d3">
+        <div><div class="n" data-t>01</div><div class="t" data-t>A small network learns <b>a + b mod 31</b> from 60% of the table.</div></div>
+        <div><div class="n" data-t>02</div><div class="t" data-t>It memorizes in seconds, then sits on a plateau.</div></div>
+        <div><div class="n" data-t>03</div><div class="t" data-t>Turn weight decay off and on to see who is in charge.</div></div>
+      </div>
+      <div class="url reveal d4">
+        <div class="micro" data-t>Code</div>
+        <div class="mono" data-t>github.com/yusufbadar/grokking</div>
+      </div>
+    </div>
+    <div class="pagenum" data-t>08 / 10</div>
+  </section>
+
+  <!-- =====================================================
+       SLIDE 9: TAKEAWAYS
+       ===================================================== -->
+  <section class="slide s-index" data-notes="Four things to remember. One, memorizing is not the end: accuracy on new data can jump from chance to perfect long after training accuracy is perfect. Two, less data means a lot more patience. Three, weight decay matters most. Four, real structure, like a clock, shows up inside the network. Thank you.">
+    <div class="frame">
+      <div class="topbar reveal d1">
+        <div class="h" data-t>Four things to remember.</div>
+        <div class="micro lab-tag" data-t>Takeaways</div>
+      </div>
+      <div class="index-list">
+        <div class="row reveal d2">
+          <div class="num-tag" data-t>01</div>
+          <div><h3 data-t>Memorizing is not the end</h3><p data-t>Accuracy on unseen data can jump from chance to 100% long after training accuracy hits 100%.</p></div>
+        </div>
+        <div class="row reveal d2">
+          <div class="num-tag" data-t>02</div>
+          <div><h3 data-t>Less data, more patience</h3><p data-t>Each 1% less data can mean 40 to 50% more training steps.</p></div>
+        </div>
+        <div class="row reveal d3">
+          <div class="num-tag" data-t>03</div>
+          <div><h3 data-t>Weight decay matters most</h3><p data-t>It was the strongest trick, more than halving the data needed.</p></div>
+        </div>
+        <div class="row reveal d3">
+          <div class="num-tag" data-t>04</div>
+          <div><h3 data-t>Structure shows up inside</h3><p data-t>The learned weights form shapes, like a clock, that mirror the math.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="pagenum" data-t>09 / 10</div>
+  </section>
+
+  <!-- =====================================================
+       SLIDE 10: REFERENCES
+       ===================================================== -->
+  <section class="slide s-refs" data-notes="Our only reference is the paper itself. Thank you, we are happy to take questions.">
+    <div class="pixel-glitch" data-glitch></div>
+    <div class="layer titlewrap">
+      <div class="micro ktag reveal d1" data-t>Thank you · Questions</div>
+      <h2 class="ttl reveal d2" data-t>References</h2>
+    </div>
+    <div class="layer ref reveal d3">
+      <div class="micro" data-t>[1]</div>
+      <p class="cite" data-t>Power, A., Burda, Y., Edwards, H., Babuschkin, I., &amp; Misra, V. (2022). Grokking: Generalization beyond overfitting on small algorithmic datasets. arXiv preprint <span class="mono">arXiv:2201.02177</span>.</p>
+    </div>
+    <div class="pagenum" data-t>10 / 10</div>
+  </section>
+
+</main>
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Edit mode (E)">EDIT</button>
+
+<script>
+/* ===========================================
+   DECORATIONS: stamp the pixel-glitch SVG
+   =========================================== */
+(function stampGlitches() {
+    const tpl = document.getElementById('glitch');
+    document.querySelectorAll('[data-glitch]').forEach((el, i) => {
+        const svg = tpl.content.firstElementChild.cloneNode(true);
+        const id = 'vs' + i;
+        svg.querySelector('pattern').id = id;
+        svg.querySelectorAll('rect').forEach(r => r.setAttribute('fill', 'url(#' + id + ')'));
+        el.appendChild(svg);
+    });
+})();
+
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Arrows, Space, PageUp/PageDown, Home/End, wheel, swipe.
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.stage = document.getElementById('deckStage');
+        this.progress = document.getElementById('progress');
+        this.current = 0;
+        this.wheelLock = false;
+        const fromHash = parseInt((location.hash || '').replace('#', ''), 10);
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupWheelNav();
+        this.showSlide(Number.isFinite(fromHash) ? fromHash - 1 : 0);
+    }
+
+    setupStageScale() {
+        const scale = () => {
+            const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const x = (window.innerWidth - 1920 * f) / 2;
+            const y = (window.innerHeight - 1080 * f) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+        };
+        scale();
+        window.addEventListener('resize', scale);
+    }
+
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            if (e.target.isContentEditable) return;
+            const next = ['ArrowRight', 'ArrowDown', 'PageDown', ' '];
+            const prev = ['ArrowLeft', 'ArrowUp', 'PageUp'];
+            if (next.includes(e.key)) { e.preventDefault(); this.showSlide(this.current + 1); }
+            else if (prev.includes(e.key)) { e.preventDefault(); this.showSlide(this.current - 1); }
+            else if (e.key === 'Home') { e.preventDefault(); this.showSlide(0); }
+            else if (e.key === 'End') { e.preventDefault(); this.showSlide(this.slides.length - 1); }
+        });
+    }
+
+    setupTouchNav() {
+        let sx = null;
+        document.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            if (sx === null) return;
+            const dx = e.changedTouches[0].clientX - sx;
+            if (Math.abs(dx) > 40) this.showSlide(this.current + (dx < 0 ? 1 : -1));
+            sx = null;
+        });
+    }
+
+    setupWheelNav() {
+        window.addEventListener('wheel', (e) => {
+            if (this.wheelLock || Math.abs(e.deltaY) < 30) return;
+            this.wheelLock = true;
+            this.showSlide(this.current + (e.deltaY > 0 ? 1 : -1));
+            setTimeout(() => { this.wheelLock = false; }, 650);
+        }, { passive: true });
+    }
+
+    showSlide(i) {
+        this.current = Math.max(0, Math.min(i, this.slides.length - 1));
+        this.slides.forEach((s, k) => {
+            s.classList.toggle('active', k === this.current);
+            s.classList.toggle('visible', k === this.current);
+        });
+        this.progress.style.width = ((this.current + 1) / this.slides.length * 100) + '%';
+        history.replaceState(null, '', '#' + (this.current + 1));
+    }
+}
+const deck = new SlidePresentation();
+
+/* ===========================================
+   INLINE EDITING
+   Hover the top-left corner or press E. Click any text to edit.
+   Changes are kept in this browser. Ctrl+S downloads the edited file.
+   =========================================== */
+const editor = {
+    isActive: false,
+    key: 'grokking-deck-edits-v1',
+    nodes: () => Array.from(document.querySelectorAll('[data-t]')),
+    load() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(this.key) || 'null');
+            if (saved) this.nodes().forEach((n, i) => { if (saved[i] != null) n.innerHTML = saved[i]; });
+        } catch (e) { /* storage unavailable: keep the original text */ }
+    },
+    save() {
+        try { localStorage.setItem(this.key, JSON.stringify(this.nodes().map(n => n.innerHTML))); } catch (e) {}
+    },
+    toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('editing', this.isActive);
+        document.getElementById('editToggle').classList.toggle('active', this.isActive);
+        this.nodes().forEach(n => { n.contentEditable = this.isActive ? 'true' : 'false'; });
+        if (!this.isActive) this.save();
+    },
+    download() {
+        this.save();
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[contenteditable]').forEach(n => n.removeAttribute('contenteditable'));
+        clone.querySelector('body').classList.remove('editing');
+        const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'grokking-slides.html';
+        a.click();
+    }
+};
+editor.load();
+
+const editToggle = document.getElementById('editToggle');
+const hotzone = document.getElementById('editHotzone');
+let hideTimeout = null;
+editToggle.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); editToggle.classList.add('show'); });
+hotzone.addEventListener('mouseleave', () => {
+    hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400);
+});
+editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+editToggle.addEventListener('mouseleave', () => {
+    hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400);
+});
+document.addEventListener('keydown', (e) => {
+    if ((e.key === 'e' || e.key === 'E') && !e.target.isContentEditable) editor.toggleEditMode();
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); editor.download(); }
+    if (e.key === 'Escape' && editor.isActive) editor.toggleEditMode();
+});
+</script>
+</body>
+</html>

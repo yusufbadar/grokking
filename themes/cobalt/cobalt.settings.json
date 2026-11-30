@@ -1,0 +1,103 @@
+{
+  "name": "cobalt",
+  "like": "neutral",
+  "mode": "light-only",
+  "settings": [
+    {
+      "thing": "accent",
+      "value": "#1F2BE0",
+      "source": "dial"
+    },
+    {
+      "thing": "neutral",
+      "value": "#7A7563",
+      "source": "dial"
+    },
+    {
+      "thing": "--color-background-body",
+      "value": "#F0EBDE",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "corners",
+      "value": "square",
+      "source": "dial"
+    },
+    {
+      "thing": "font",
+      "value": "\"Hanken Grotesk\", \"Helvetica Neue\", sans-serif",
+      "source": "dial"
+    },
+    {
+      "thing": "font",
+      "value": "\"Newsreader\", Georgia, serif",
+      "source": "dial",
+      "on": "heading"
+    },
+    {
+      "thing": "font",
+      "value": "\"DM Mono\", ui-monospace, monospace",
+      "source": "dial",
+      "on": "code"
+    },
+    {
+      "thing": "headings",
+      "value": "regular",
+      "source": "dial",
+      "axis": "weight"
+    },
+    {
+      "thing": "box-shadow",
+      "value": "none",
+      "source": "property",
+      "on": "card"
+    },
+    {
+      "thing": "border",
+      "value": "1.5px solid #1f2be0",
+      "source": "property",
+      "on": "card"
+    },
+    {
+      "thing": "background-color",
+      "value": "#f0ebde",
+      "source": "property",
+      "on": "card",
+      "when": "variant:default",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-text-primary",
+      "value": "#1F2BE0",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-background-surface",
+      "value": "#F0EBDE",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-background-card",
+      "value": "#F0EBDE",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-border",
+      "value": "#B9B7D9",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-text-secondary",
+      "value": "#3A43C9",
+      "source": "token",
+      "mode": "light"
+    }
+  ],
+  "lifted": [],
+  "palette": "a0a57da0e01ca4b22626cd5b96b7c4b2881cc6137a14fc924bb7d3df5ea8cfeb"
+}

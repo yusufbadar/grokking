@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 600" width="1040" height="600" role="img" aria-label="Training accuracy reaches 100 percent near one thousand steps. Validation accuracy stays near zero until about one hundred thousand steps and reaches nearly 100 percent at one million steps.">
+<line x1="96" y1="520.0" x2="1000" y2="520.0" stroke="#1F2BE0" stroke-opacity="1" stroke-width="1.5"/>
+<text x="80" y="526.0" text-anchor="end" font-family="DM Mono, ui-monospace, monospace" font-size="18" fill="#1F2BE0">0%</text>
+<line x1="96" y1="405.0" x2="1000" y2="405.0" stroke="#1F2BE0" stroke-opacity="0.16" stroke-width="1"/>
+<text x="80" y="411.0" text-anchor="end" font-family="DM Mono, ui-monospace, monospace" font-size="18" fill="#1F2BE0">25%</text>
+<line x1="96" y1="290.0" x2="1000" y2="290.0" stroke="#1F2BE0" stroke-opacity="0.16" stroke-width="1"/>
+<text x="80" y="296.0" text-anchor="end" font-family="DM Mono, ui-monospace, monospace" font-size="18" fill="#1F2BE0">50%</text>
+<line x1="96" y1="175.0" x2="1000" y2="175.0" stroke="#1F2BE0" stroke-opacity="0.16" stroke-width="1"/>
+<text x="80" y="181.0" text-anchor="end" font-family="DM Mono, ui-monospace, monospace" font-size="18" fill="#1F2BE0">75%</text>
+<line x1="96" y1="60.0" x2="1000" y2="60.0" stroke="#1F2BE0" stroke-opacity="0.16" stroke-width="1"/>
+<text x="80" y="66.0" text-anchor="end" font-family="DM Mono, ui-monospace, monospace" font-size="18" fill="#1F2BE0">100%</text>
+<line x1="96.0" y1="60" x2="96.0" y2="520" stroke="#1F2BE0" stroke-opacity="0.16"/>
+<text x="96.0" y="552" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="18" fill="#1F2BE0">10<tspan dy="-8" font-size="13">1</tspan></text>
+<line x1="276.8" y1="60" x2="276.8" y2="520" stroke="#1F2BE0" stroke-opacity="0.16"/>
+<text x="276.8" y="552" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="18" fill="#1F2BE0">10<tspan dy="-8" font-size="13">2</tspan></text>
+<line x1="457.6" y1="60" x2="457.6" y2="520" stroke="#1F2BE0" stroke-opacity="0.16"/>
+<text x="457.6" y="552" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="18" fill="#1F2BE0">10<tspan dy="-8" font-size="13">3</tspan></text>
+<line x1="638.4" y1="60" x2="638.4" y2="520" stroke="#1F2BE0" stroke-opacity="0.16"/>
+<text x="638.4" y="552" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="18" fill="#1F2BE0">10<tspan dy="-8" font-size="13">4</tspan></text>
+<line x1="819.2" y1="60" x2="819.2" y2="520" stroke="#1F2BE0" stroke-opacity="0.16"/>
+<text x="819.2" y="552" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="18" fill="#1F2BE0">10<tspan dy="-8" font-size="13">5</tspan></text>
+<line x1="1000.0" y1="60" x2="1000.0" y2="520" stroke="#1F2BE0" stroke-opacity="0.16"/>
+<text x="1000.0" y="552" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="18" fill="#1F2BE0">10<tspan dy="-8" font-size="13">6</tspan></text>
+<text x="1000" y="586" text-anchor="end" font-family="DM Mono, ui-monospace, monospace" font-size="16" fill="#1F2BE0">optimization steps (log scale)</text>
+<rect x="421.4" y="60" width="560.5" height="460" fill="#1F2BE0" fill-opacity="0.07"/>
+<line x1="421.4" y1="46" x2="421.4" y2="520" stroke="#1F2BE0" stroke-dasharray="5 5"/>
+<text x="421.4" y="36" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-weight="600" letter-spacing="2.5" font-size="15" fill="#1F2BE0">MEMORIZED</text>
+<line x1="981.9" y1="46" x2="981.9" y2="520" stroke="#1F2BE0" stroke-dasharray="5 5"/>
+<text x="981.9" y="36" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-weight="600" letter-spacing="2.5" font-size="15" fill="#1F2BE0">GENERALIZED</text>
+<line x1="433.4" y1="290.0" x2="969.9" y2="290.0" stroke="#1F2BE0" stroke-width="2"/>
+<path d="M969.9,290.0 l-14,-8 v16 z" fill="#1F2BE0"/>
+<path d="M433.4,290.0 l14,-8 v16 z" fill="#1F2BE0"/>
+<rect x="589.7" y="242.0" width="224" height="34" fill="#F0EBDE"/>
+<text x="701.7" y="266.0" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-weight="700" font-size="24" fill="#1F2BE0">about 1000× more steps</text>
+<path d="M96.0,515.4 C114.1,515.0 174.3,514.6 204.5,513.1 C234.6,511.6 258.7,511.9 276.8,506.2 C294.9,500.4 302.4,500.8 313.0,478.6 C323.5,456.4 331.0,421.1 340.1,372.8 C349.1,324.5 358.2,236.3 367.2,188.8 C376.2,141.3 385.3,108.3 394.3,87.6 C403.4,66.9 410.9,69.2 421.4,64.6 C432.0,60.0 421.4,60.8 457.6,60.0 C493.8,59.2 578.1,60.0 638.4,60.0 C698.7,60.0 758.9,60.0 819.2,60.0 C879.5,60.0 969.9,60.0 1000.0,60.0" fill="none" stroke="#1F2BE0" stroke-opacity="0.6" stroke-width="3" stroke-dasharray="10 7"/>
+<path d="M96.0,515.4 C126.1,515.4 216.5,515.6 276.8,515.4 C337.1,515.2 397.3,515.2 457.6,514.5 C517.9,513.7 587.2,512.6 638.4,510.8 C689.6,509.0 734.8,507.0 765.0,503.9 C795.1,500.8 804.1,500.4 819.2,492.4 C834.3,484.3 844.8,476.3 855.4,455.6 C865.9,434.9 873.4,405.0 882.5,368.2 C891.5,331.4 900.6,275.4 909.6,234.8 C918.6,194.2 927.7,150.5 936.7,124.4 C945.8,98.3 953.3,88.4 963.8,78.4 C974.4,68.4 994.0,66.9 1000.0,64.6" fill="none" stroke="#1F2BE0" stroke-width="5" stroke-linejoin="round"/>
+<text x="276.8" y="46.0" font-family="Hanken Grotesk, sans-serif" font-weight="600" font-size="20" fill="#1F2BE0" fill-opacity="0.75">training data</text>
+<text x="647.4" y="494.8" font-family="Hanken Grotesk, sans-serif" font-weight="700" font-size="20" fill="#1F2BE0">unseen data</text>
+</svg>

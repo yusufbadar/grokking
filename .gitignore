@@ -1,0 +1,11 @@
+node_modules
+dist
+.vercel
+.DS_Store
+.frontend-slides
+themes/cobalt/*.png
+themes/cobalt/*.html
+themes/cobalt/*.pictures.json
+*.tsbuildinfo
+presentation/build/out
+__pycache__
