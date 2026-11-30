@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Presenter Script</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Hanken+Grotesk:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  @page { size: Letter; margin: 0; }
+  :root { --paper: #F0EBDE; --ink: #1F2BE0; --faint: rgba(31, 43, 224, 0.18); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: var(--paper); color: var(--ink); font-family: 'Hanken Grotesk', sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  em, i { font-style: normal; font-weight: 700; }
+
+  .page {
+    width: 8.5in; height: 11in; position: relative; overflow: hidden;
+    padding: 0.75in 0.7in 0.8in;
+    break-after: page;
+  }
+  .page:last-child { break-after: auto; }
+  .page::before, .page::after {
+    content: ''; position: absolute; left: 0.7in; right: 0.7in; height: 1.5px; background: var(--ink);
+  }
+  .page::before { top: 0.42in; }
+  .page::after { bottom: 0.42in; }
+  .folio {
+    position: absolute; bottom: 0.52in; left: 0.7in; right: 0.7in;
+    display: flex; justify-content: space-between;
+    font-family: 'DM Mono', monospace; font-size: 8.5pt; letter-spacing: 0.05em;
+  }
+
+  .micro { font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; font-size: 7.5pt; }
+  .mono { font-family: 'DM Mono', monospace; letter-spacing: 0.03em; }
+  h1 { font-family: 'Newsreader', serif; font-weight: 400; font-size: 38pt; line-height: 0.98; letter-spacing: -0.01em; margin: 6pt 0 8pt; }
+  h2 {
+    font-family: 'Newsreader', serif; font-weight: 400; font-size: 19pt; line-height: 1.1;
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 1.5px solid var(--ink); padding-bottom: 5pt; margin: 15pt 0 0;
+  }
+  h2 .micro { font-family: 'Hanken Grotesk', sans-serif; }
+  p, li { font-size: 9.5pt; line-height: 1.45; }
+  .lede { font-size: 11pt; line-height: 1.45; max-width: 5.6in; }
+  b { font-weight: 700; }
+
+  .meta { display: flex; gap: 28pt; margin-top: 14pt; border-top: 1px solid var(--ink); padding-top: 8pt; }
+  .meta .v { font-size: 10pt; margin-top: 3pt; }
+
+  .prep { list-style: none; margin-top: 4pt; }
+  .prep li { display: grid; grid-template-columns: 20pt 1fr; padding: 5pt 0; border-bottom: 1px solid var(--faint); }
+  .prep li .n { font-family: 'DM Mono', monospace; font-size: 8.5pt; padding-top: 1pt; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 2pt; }
+  th { text-align: left; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; font-size: 7pt; padding: 6pt 6pt 5pt 0; border-bottom: 1.5px solid var(--ink); }
+  td { vertical-align: top; font-size: 9pt; line-height: 1.42; padding: 6pt 8pt 6pt 0; border-bottom: 1px solid var(--faint); }
+  td.num, td.time { font-family: 'DM Mono', monospace; font-size: 8.5pt; white-space: nowrap; }
+  td.slide { font-family: 'Newsreader', serif; font-size: 11pt; line-height: 1.2; }
+  td.who { font-weight: 600; white-space: nowrap; }
+  tr.after td { background: rgba(31, 43, 224, 0.05); }
+  .key { display: inline-block; font-family: 'DM Mono', monospace; font-size: 8pt; border: 1px solid var(--ink); padding: 0 4pt; line-height: 1.45; }
+  .note { margin-top: 8pt; font-size: 9pt; }
+  .callout { margin-top: 12pt; border: 1.5px solid var(--ink); padding: 9pt 11pt; display: grid; grid-template-columns: 90pt 1fr; gap: 10pt; align-items: baseline; }
+  .facts { list-style: none; }
+  .facts li { display: grid; grid-template-columns: 110pt 1fr; gap: 10pt; padding: 6pt 0; border-bottom: 1px solid var(--faint); font-size: 9pt; }
+  sup { font-size: 0.7em; line-height: 0; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<section class="page">
+  <div class="micro">Presenter script · Paper presentation</div>
+  <h1>Watching grokking happen<br>on modular arithmetic</h1>
+  <p class="lede">Five minutes total: three minutes of slides, then a two minute live demo. The split between speakers is a suggestion. Swap it however you like.</p>
+  <div class="meta">
+    <div><div class="micro">Presenters</div><div class="v">Yusuf Badar &amp; Prattay Dey</div></div>
+    <div><div class="micro">Paper</div><div class="v">Power et al. (2022), arXiv:2201.02177</div></div>
+    <div><div class="micro">Length</div><div class="v">3:00 slides + 2:00 demo</div></div>
+  </div>
+
+  <h2>Before you start <span class="micro">Setup</span></h2>
+  <ul class="prep">
+    <li><span class="n">01</span><span>Open the slides: your Vercel link plus <b>/slides/</b>, or the PPTX in Google Slides.</span></li>
+    <li><span class="n">02</span><span>Open the demo in a second tab at your Vercel link. <b>Do not press Train yet.</b></span></li>
+    <li><span class="n">03</span><span>Slides: arrow keys or space to move. Demo: <span class="key">Space</span> trains, <span class="key">R</span> resets, <span class="key">D</span> turns weight decay off and on.</span></li>
+  </ul>
+
+  <h2>Slides <span class="micro">3:00</span></h2>
+  <table>
+    <thead><tr><th style="width:22pt">No.</th><th style="width:118pt">Slide</th><th style="width:44pt">Who</th><th style="width:30pt">Time</th><th>What to say</th></tr></thead>
+    <tbody>
+      <tr><td class="num">01</td><td class="slide">Watching grokking happen</td><td class="who">Yusuf</td><td class="time">0:10</td><td>We are Yusuf and Prattay. Our paper is Grokking, from OpenAI. It is about a network that has only memorized its data suddenly starting to understand it.</td></tr>
+      <tr><td class="num">02</td><td class="slide">This paper kept going</td><td class="who">Yusuf</td><td class="time">0:15</td><td>Normally, when a model aces its training data and fails new data, we call that overfitting and stop. The authors kept training, a thousand times longer, and the model suddenly generalized. They called it grokking.</td></tr>
+      <tr><td class="num">03</td><td class="slide">Fill in the blanks</td><td class="who">Yusuf</td><td class="time">0:25</td><td>The data is a math table, a op b equals c, and every number is just a symbol. The network sees part of the table and fills in the rest, like Sudoku. <b>Give the room 3 seconds on the puzzle.</b> Answer: it is addition mod 5 with letters swapped in, and b acts like zero. Real tables are mod 97: 9,409 equations and a 2 layer transformer.</td></tr>
+      <tr><td class="num">04</td><td class="slide">1000× later</td><td class="who">Yusuf</td><td class="time">0:25</td><td>Figure 1. Division mod 97 on half the table. Dashed line: training accuracy, 100% before a thousand steps. Solid line: unseen equations, near zero until about 10<sup>5</sup> steps, near 100% at 10<sup>6</sup>. This run used plain Adam with no weight decay. <b>Hold that thought.</b></td></tr>
+      <tr><td class="num">05</td><td class="slide">Less data, longer wait</td><td class="who">Prattay</td><td class="time">0:20</td><td>Near 25 to 30% of the data, removing 1% made the time to generalize 40 to 50% longer. That compounds: five points less is about six times longer.</td></tr>
+    </tbody>
+  </table>
+  <div class="folio"><span>Watching grokking happen · Presenter script</span><span>01 / 03</span></div>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page">
+  <h2 style="margin-top:0">Slides, continued <span class="micro">Slides 6 to 10</span></h2>
+  <table>
+    <thead><tr><th style="width:22pt">No.</th><th style="width:118pt">Slide</th><th style="width:44pt">Who</th><th style="width:30pt">Time</th><th>What to say</th></tr></thead>
+    <tbody>
+      <tr><td class="num">06</td><td class="slide">What makes it grok sooner</td><td class="who">Prattay</td><td class="time">0:25</td><td>Weight decay was the clear winner and more than halved the data needed. Decay toward the starting weights worked less well. Noise helped, likely by finding flatter minima. With no tricks it still generalized, but only with lots of data. The learning rate had to sit in a narrow window.</td></tr>
+      <tr><td class="num">07</td><td class="slide">It builds a clock</td><td class="who">Prattay</td><td class="time">0:20</td><td>For addition mod 97, the output weights put the numbers on a circle, and each step around adds 8. The network rebuilt a clock on its own. On permutations, grokked networks sat in flatter parts of the loss landscape.</td></tr>
+      <tr><td class="num">08</td><td class="slide">Now watch it happen</td><td class="who">Prattay</td><td class="time">0:05</td><td><b>Switch to the demo tab.</b></td></tr>
+      <tr class="after"><td class="num">09</td><td class="slide">Four things to remember</td><td class="who">Yusuf</td><td class="time">0:10</td><td>After the demo. Memorizing is not the end. Less data needs more patience. Weight decay matters most. Real structure shows up inside.</td></tr>
+      <tr class="after"><td class="num">10</td><td class="slide">References</td><td class="who">Yusuf</td><td class="time">0:05</td><td>Our only reference is the paper. Thank you, questions?</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Slides 1 to 8 take about 2:25. Slides 9 and 10 (shaded) close out after the demo, so slide time stays near 3:00.</p>
+  <h2>Live demo <span class="micro">2:00</span></h2>
+  <table>
+    <thead><tr><th style="width:34pt">Time</th><th style="width:185pt">Do</th><th>Say</th></tr></thead>
+    <tbody>
+      <tr><td class="time">0:00</td><td>Point at the table panel</td><td>This network learns a + b mod 31. Faint squares are the 60% it may see. The rest are hidden.</td></tr>
+      <tr><td class="time">0:10</td><td>Press <span class="key">Space</span> (speed Normal)</td><td>Watch the dashed line. It memorizes in a couple of seconds.</td></tr>
+      <tr><td class="time">0:15</td><td>Point at the chart and the readouts</td><td>Seen: 100%. Unseen: still guessing. The neuron tiles look like static. Most people would stop here.</td></tr>
+      <tr><td class="time">0:35</td><td>Wait for the solid line to climb</td><td>There it goes. Hidden squares turn solid, neurons turn into clean waves, and the numbers line up on a circle, like the paper's Figure 3.</td></tr>
+      <tr><td class="time">1:00</td><td>Press <span class="key">R</span>, then <span class="key">D</span> (decay off), click <b>Fast</b>, press <span class="key">Space</span></td><td>Now the same run with weight decay off.</td></tr>
+      <tr><td class="time">1:15</td><td>Wait for the "Stuck" headline</td><td>It memorized and it is stuck.</td></tr>
+      <tr><td class="time">1:25</td><td>Press <span class="key">D</span> (decay back on)</td><td>Weight decay on... and it groks within seconds.</td></tr>
+      <tr><td class="time">1:45</td><td>Back to the slides, slide 9</td><td>Same story as the paper: memorize, plateau, grok, and weight decay is the lever.</td></tr>
+    </tbody>
+  </table>
+  <div class="folio"><span>Watching grokking happen · Presenter script</span><span>02 / 03</span></div>
+</section>
+
+<!-- PAGE 3 -->
+<section class="page">
+  <h2 style="margin-top:0">If the demo goes wrong <span class="micro">Backup</span></h2>
+  <div class="callout">
+    <div class="micro">Do this</div>
+    <p>Press <span class="key">R</span> then <span class="key">Space</span> and narrate the default run. It groks in about 25 seconds at Normal speed and about 15 at Fast.</p>
+  </div>
+
+  <h2 style="margin-top:26pt">Facts for questions <span class="micro">From the paper</span></h2>
+  <ul class="facts">
+    <li><span class="micro">Paper setup</span><span>2 layer decoder-only transformer, width 128, 4 heads, about 4×10<sup>5</sup> non-embedding parameters. AdamW, learning rate 10<sup>−3</sup>, weight decay 1, budget 10<sup>5</sup> steps.</span></li>
+    <li><span class="micro">Figure 1 run</span><span>Division mod 97 on 50% of the data. Adam with no weight decay, 10<sup>6</sup> steps.</span></li>
+    <li><span class="micro">Data size</span><span>Near 25 to 30% of the data, 1% less data meant 40 to 50% more median steps to generalize (product in S<sub>5</sub>).</span></li>
+    <li><span class="micro">Sharpness</span><span>On S<sub>5</sub> composition, Spearman correlation of −0.795 between validation accuracy and a sharpness estimate (Appendix A.5).</span></li>
+    <li><span class="micro">Our demo</span><span>A smaller cousin: one hidden layer of 64 neurons with a square activation, mod 31, full batch AdamW. It is not the paper's model. It shows the same effect in seconds.</span></li>
+  </ul>
+  <div class="folio"><span>Watching grokking happen · Presenter script</span><span>03 / 03</span></div>
+</section>
+
+</body>
+</html>
